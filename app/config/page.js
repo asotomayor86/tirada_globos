@@ -1,5 +1,6 @@
 'use client';
 import Cabecera from '@/components/Cabecera';
+import Respaldo from '@/components/Respaldo';
 import { useState } from 'react';
 import { enviar, useDatos } from '@/lib/client';
 
@@ -50,6 +51,8 @@ export default function Configuracion() {
         </label>
         <button className="boton">Guardar</button>
       </form>
+
+      <Respaldo alImportar={async () => { setCambios({}); await recargar(); }} />
 
       <form
         className="tarjeta glass"

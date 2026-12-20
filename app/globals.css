@@ -101,6 +101,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 .chip.activo { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
 .numero { color: var(--signal-text); font-weight: 700; font-variant-numeric: tabular-nums; }
 b.numero { margin-right: 0.6rem; }
+.archivo { display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+.archivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.archivo:focus-within { outline: 2px solid var(--signal); outline-offset: 2px; }
 .ok { color: var(--ok); font-weight: 600; }
 .error { color: var(--fail); font-weight: 600; }
 

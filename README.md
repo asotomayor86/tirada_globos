@@ -7,7 +7,7 @@
 | Clasificación | `/clasificacion` | Ordenador (se actualiza cada 10 s) |
 | Podios | `/tv` | Televisión (doble clic = pantalla completa) |
 | Sorteo aleatorio | `/sorteo` | En una pantalla indicas el máximo y quitas los números que no entran; en otra gira la ruleta |
-| Configuración | `/config` | Nº de series, tiempo del carrusel, borrar todo |
+| Configuración | `/config` | Nº de series, tiempo del carrusel, copia en CSV (descargar e importar), borrar todo |
 
 Orden: más globos en total. Empate: gana la mejor última serie, después la
 anterior, etc. Si todas coinciden, comparten puesto.
