@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Cabecera from '@/components/Cabecera';
 import VolverInicio from '@/components/VolverInicio';
+import { useDatos } from '@/lib/client';
+import { formatear } from '@/lib/numeros';
 import { MAXIMO, azar, destino, numeroEn } from '@/lib/sorteo';
 
 const DURACION_MS = 12_000;
@@ -43,7 +45,11 @@ function pintar(canvas, numeros) {
 }
 
 export default function Sorteo() {
-  const [texto, setTexto] = useState('50');
+  const { datos } = useDatos();
+  // Sin tocar, el máximo es el número más alto apuntado.
+  const [escrito, setEscrito] = useState(null);
+  const [fijado, setFijado] = useState(null);
+  const [señalado, setSeñalado] = useState(null);
   const [actual, setActual] = useState(null);
   const [fase, setFase] = useState('listo');
   const [vista, setVista] = useState('configurar');
@@ -52,7 +58,12 @@ export default function Sorteo() {
   const grados = useRef(0);
   const animacion = useRef(0);
 
-  const maximo = Number(texto);
+  const ultimo = Math.max(0, ...(datos?.tiradores.map((t) => t.numero ?? 0) ?? []));
+  const texto = escrito ?? (datos ? String(ultimo || 50) : '');
+  // En la ruleta no cambia aunque se apunte alguien mientras tanto.
+  const maximo = vista === 'ruleta' ? fijado : Number(texto);
+  const nombres = new Map(datos?.tiradores.map((t) => [t.numero, t.nombre]));
+  const quien = (n) => `${formatear(n)} · ${nombres.get(n) ?? 'Sin tirador'}`;
   const valido = Number.isInteger(maximo) && maximo >= 1 && maximo <= MAXIMO;
 
   const todos = useMemo(
@@ -123,18 +134,23 @@ export default function Sorteo() {
           </button>
           <span className="eyebrow">Entran {numeros.length} de {maximo}</span>
         </header>
+        <div className={`ganador ${fase}`}>
+          <strong>{actual === null ? '¿Quién será?' : (nombres.get(actual) ?? 'Sin tirador')}</strong>
+          {/* El número se anuncia al parar. */}
+          <span>{fase === 'premio' ? `Número ${formatear(actual)}` : ''}</span>
+        </div>
         <div className="escenario">
           <div className={`ruleta ${fase}`}>
             <div className="flecha" />
             <canvas ref={lienzo} width={LADO} height={LADO} />
-            <div className={`centro ${String(actual ?? '').length > 3 ? 'largo' : ''}`}>{actual ?? '?'}</div>
+            <div className="centro" aria-hidden="true">🎈</div>
           </div>
         </div>
         <button type="button" className="boton girar" disabled={girando} onClick={sortear}>
           {girando ? 'Girando…' : 'Girar la ruleta'}
         </button>
         <p className="solo-lectores" aria-live="assertive">
-          {fase === 'premio' ? `Ha salido el número ${actual}` : ''}
+          {fase === 'premio' ? `Ha salido el número ${actual}, ${nombres.get(actual) ?? 'sin tirador'}` : ''}
         </p>
       </main>
     );
@@ -147,7 +163,9 @@ export default function Sorteo() {
         className="tarjeta glass"
         onSubmit={(e) => {
           e.preventDefault();
-          if (numeros.length) setVista('ruleta');
+          if (!numeros.length) return;
+          setFijado(maximo);
+          setVista('ruleta');
         }}
       >
         <label className="serie">
@@ -160,15 +178,18 @@ export default function Sorteo() {
             required
             value={texto}
             onChange={(e) => {
-              setTexto(e.target.value);
+              setEscrito(e.target.value);
               reiniciar();
             }}
           />
         </label>
-        {!valido && <p className="error">Escribe un número entre 1 y {MAXIMO}</p>}
+        {!valido && (datos || escrito !== null) && <p className="error">Escribe un número entre 1 y {MAXIMO}</p>}
         {valido && (
           <>
             <p className="eyebrow">Toca un número para quitarlo o volver a ponerlo</p>
+            <p className="quien-es" aria-live="polite">
+              {señalado && señalado <= maximo ? quien(señalado) : 'Pon el ratón sobre un número para ver quién es'}
+            </p>
             <div className="numeros">
               {todos.map((n) => (
                 <button
@@ -176,7 +197,10 @@ export default function Sorteo() {
                   type="button"
                   className={fuera.has(n) ? 'fuera' : ''}
                   aria-pressed={!fuera.has(n)}
-                  onClick={() => alternar(n)}
+                  title={quien(n)}
+                  onMouseEnter={() => setSeñalado(n)}
+                  onFocus={() => setSeñalado(n)}
+                  onClick={() => { setSeñalado(n); alternar(n); }}
                 >
                   {n}
                 </button>

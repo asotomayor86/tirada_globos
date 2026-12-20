@@ -191,19 +191,24 @@ tr.p3 { background: rgb(255 122 26 / 0.18); }
 .pantalla > header { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 .pantalla > header .eyebrow { margin-left: auto; }
 .escenario { flex: 1; min-height: 0; align-self: stretch; display: grid; place-items: center; container-type: size; }
+/* Nombre de quien va pasando: altura fija para que la ruleta no salte. */
+.ganador { flex-shrink: 0; align-self: stretch; text-align: center; }
+.ganador strong { display: flex; align-items: center; justify-content: center; height: 2.3em; overflow: hidden; font-size: clamp(1.7rem, min(5.5vw, 7vh), 4.5rem); line-height: 1.1; }
+.ganador span { display: block; min-height: 1.5em; font-family: var(--display); font-weight: 700; font-size: clamp(1rem, 3vh, 1.8rem); color: var(--signal-text); }
+.ganador.premio strong { color: var(--signal-text); }
 .girar { min-height: 3.6rem; font-size: 1.3rem; width: min(100%, 26rem); flex-shrink: 0; }
 .ruleta { position: relative; width: min(92cqw, 90cqh); aspect-ratio: 1; margin-top: 2cqh; container-type: inline-size; }
 /* La caja del lienzo al girar sobresale por los lados: que no cree barra de desplazamiento. */
 body:has(.sorteo) { overflow-x: clip; }
 .ruleta canvas { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 6px var(--surface), 0 0 0 8px var(--signal), 0 18px 50px rgb(0 0 0 / 0.5); }
 .flecha { position: absolute; z-index: 1; top: -8cqw; left: 50%; transform: translateX(-50%); border-left: 5cqw solid transparent; border-right: 5cqw solid transparent; border-top: 11cqw solid var(--ink); filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.6)); }
-.centro { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 46%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 4px solid var(--signal); font-family: var(--display); font-weight: 900; font-variant-numeric: tabular-nums; font-size: 23cqw; line-height: 1; }
-.centro.largo { font-size: 11cqw; }
+.centro { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 46%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 4px solid var(--signal); font-family: var(--display); font-weight: 900; font-variant-numeric: tabular-nums; font-size: 18cqw; line-height: 1; }
 .ruleta.premio .centro { background: linear-gradient(160deg, #ffe08a, #ffb000); color: #0b0f14; animation: premio 0.9s ease-in-out 3; box-shadow: 0 0 60px rgb(255 176 0 / 0.7); }
 @keyframes premio { 50% { transform: translate(-50%, -50%) scale(1.15); } }
 .numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.2rem, 1fr)); gap: 0.4rem; max-height: 18rem; overflow-y: auto; padding: 3px; }
 .numeros button { min-height: 2.9rem; border-radius: 10px; background: var(--signal); color: var(--on-signal); font-weight: 700; font-variant-numeric: tabular-nums; }
 .numeros button.fuera { background: var(--field); color: var(--mute); text-decoration: line-through; border: 1px solid var(--hair); }
+.quien-es { min-height: 1.6rem; font-size: 1.15rem; font-weight: 700; color: var(--signal-text); }
 .recuento { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 600; }
 .solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 420px) {
