@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Cabecera from '@/components/Cabecera';
+import VolverInicio from '@/components/VolverInicio';
 import { MAXIMO, azar, destino, numeroEn } from '@/lib/sorteo';
 
-const DURACION_MS = 7000;
+const DURACION_MS = 12_000;
+const VUELTAS = 9;
 const LADO = 900;
 
 // Con muchos números los sectores no se distinguirían: se pintan 60 de adorno
@@ -44,9 +46,9 @@ export default function Sorteo() {
   const [texto, setTexto] = useState('50');
   const [actual, setActual] = useState(null);
   const [fase, setFase] = useState('listo');
+  const [vista, setVista] = useState('configurar');
   const [fuera, setFuera] = useState(() => new Set());
   const lienzo = useRef(null);
-  const ruleta = useRef(null);
   const grados = useRef(0);
   const animacion = useRef(0);
 
@@ -61,9 +63,12 @@ export default function Sorteo() {
   const numeros = useMemo(() => todos.filter((n) => !fuera.has(n)), [todos, fuera]);
   const girando = fase === 'girando';
 
+  // El lienzo solo existe en la pantalla de la ruleta: se pinta al entrar.
   useEffect(() => {
+    if (vista !== 'ruleta') return;
     pintar(lienzo.current, numeros);
-  }, [numeros]);
+    lienzo.current.style.transform = `rotate(${grados.current}deg)`;
+  }, [vista, numeros]);
 
   useEffect(() => () => cancelAnimationFrame(animacion.current), []);
 
@@ -80,23 +85,21 @@ export default function Sorteo() {
     reiniciar();
   }
 
-  function sortear(event) {
-    event.preventDefault();
+  function sortear() {
     if (!numeros.length || girando) return;
     // El ganador se decide antes de girar; la animación solo lo enseña.
     const total = numeros.length;
     const elegido = azar(total);
     const ganador = numeros[elegido];
     const desde = grados.current;
-    const hasta = destino(desde, elegido + 1, total, 0.15 + Math.random() * 0.7);
-    ruleta.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const hasta = destino(desde, elegido + 1, total, 0.15 + Math.random() * 0.7, VUELTAS);
     let inicio;
     setFase('girando');
 
     const girar = (ahora) => {
       inicio ??= ahora;
       const t = Math.min(1, (ahora - inicio) / DURACION_MS);
-      grados.current = desde + (hasta - desde) * (1 - (1 - t) ** 4);
+      grados.current = desde + (hasta - desde) * (1 - (1 - t) ** 3);
       lienzo.current.style.transform = `rotate(${grados.current}deg)`;
       setActual(t < 1 ? numeros[numeroEn(grados.current, total) - 1] : ganador);
       if (t < 1) animacion.current = requestAnimationFrame(girar);
@@ -105,10 +108,48 @@ export default function Sorteo() {
     animacion.current = requestAnimationFrame(girar);
   }
 
+  if (vista === 'ruleta') {
+    return (
+      <main className="sorteo pantalla">
+        <header>
+          <VolverInicio />
+          <button
+            type="button"
+            className="boton secundario"
+            disabled={girando}
+            onClick={() => { reiniciar(); setVista('configurar'); }}
+          >
+            Configurar
+          </button>
+          <span className="eyebrow">Entran {numeros.length} de {maximo}</span>
+        </header>
+        <div className="escenario">
+          <div className={`ruleta ${fase}`}>
+            <div className="flecha" />
+            <canvas ref={lienzo} width={LADO} height={LADO} />
+            <div className={`centro ${String(actual ?? '').length > 3 ? 'largo' : ''}`}>{actual ?? '?'}</div>
+          </div>
+        </div>
+        <button type="button" className="boton girar" disabled={girando} onClick={sortear}>
+          {girando ? 'Girando…' : 'Girar la ruleta'}
+        </button>
+        <p className="solo-lectores" aria-live="assertive">
+          {fase === 'premio' ? `Ha salido el número ${actual}` : ''}
+        </p>
+      </main>
+    );
+  }
+
   return (
-    <main className="pagina estrecha sorteo">
-      <Cabecera titulo="Sorteo" antetitulo="Sorteo aleatorio" />
-      <form onSubmit={sortear} className="tarjeta glass">
+    <main className="pagina estrecha">
+      <Cabecera titulo="Sorteo" antetitulo="Configurar el sorteo" />
+      <form
+        className="tarjeta glass"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (numeros.length) setVista('ruleta');
+        }}
+      >
         <label className="serie">
           Número máximo
           <input
@@ -117,7 +158,6 @@ export default function Sorteo() {
             min={1}
             max={MAXIMO}
             required
-            disabled={girando}
             value={texto}
             onChange={(e) => {
               setTexto(e.target.value);
@@ -136,7 +176,6 @@ export default function Sorteo() {
                   type="button"
                   className={fuera.has(n) ? 'fuera' : ''}
                   aria-pressed={!fuera.has(n)}
-                  disabled={girando}
                   onClick={() => alternar(n)}
                 >
                   {n}
@@ -148,7 +187,7 @@ export default function Sorteo() {
               <button
                 type="button"
                 className="boton secundario"
-                disabled={girando || numeros.length === maximo}
+                disabled={numeros.length === maximo}
                 onClick={() => { setFuera(new Set()); reiniciar(); }}
               >
                 Poner todos
@@ -156,19 +195,8 @@ export default function Sorteo() {
             </div>
           </>
         )}
-        <button className="boton" disabled={!numeros.length || girando}>
-          {girando ? 'Girando…' : 'Girar la ruleta'}
-        </button>
+        <button className="boton" disabled={!numeros.length}>Ir a la ruleta →</button>
       </form>
-
-      <div ref={ruleta} className={`ruleta ${fase}`}>
-        <div className="flecha" />
-        <canvas ref={lienzo} width={LADO} height={LADO} />
-        <div className={`centro ${String(actual ?? '').length > 3 ? 'largo' : ''}`}>{actual ?? '?'}</div>
-      </div>
-      <p className="solo-lectores" aria-live="assertive">
-        {fase === 'premio' ? `Ha salido el número ${actual}` : ''}
-      </p>
     </main>
   );
 }

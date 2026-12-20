@@ -6,7 +6,7 @@
 | Árbitro carabina / pistola | `/arbitro/carabina`, `/arbitro/pistola` | Cada árbitro (móvil o PC) |
 | Clasificación | `/clasificacion` | Ordenador (se actualiza cada 10 s) |
 | Podios | `/tv` | Televisión (doble clic = pantalla completa) |
-| Sorteo aleatorio | `/sorteo` | Indicas el máximo, quitas los números que no entran y la ruleta sortea entre el resto |
+| Sorteo aleatorio | `/sorteo` | En una pantalla indicas el máximo y quitas los números que no entran; en otra gira la ruleta |
 | Configuración | `/config` | Nº de series, tiempo del carrusel, borrar todo |
 
 Orden: más globos en total. Empate: gana la mejor última serie, después la
