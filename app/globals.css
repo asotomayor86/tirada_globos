@@ -200,9 +200,10 @@ tr.p3 { background: rgb(255 122 26 / 0.18); }
   .girar { left: 1rem; }
 }
 /* Nombre de quien va pasando, encima de la ruleta */
-.ganador { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 78%; min-height: 27cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5cqw; padding: 2cqw 3cqw; text-align: center; border-radius: 4cqw; border: 0.6cqw solid var(--signal); background: rgb(5 7 10 / 0.86); color: #fff; box-shadow: 0 10px 40px rgb(0 0 0 / 0.5); }
-.ganador strong { font-size: 8cqw; line-height: 1.1; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.ganador span { font-family: var(--display); font-weight: 700; font-size: 4.5cqw; }
+.ganador { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 78%; height: 34cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5cqw; padding: 2cqw 3cqw; text-align: center; border-radius: 4cqw; border: 0.6cqw solid var(--signal); background: rgb(5 7 10 / 0.86); color: #fff; box-shadow: 0 10px 40px rgb(0 0 0 / 0.5); }
+.ganador strong { align-self: stretch; }
+.ganador strong span { display: block; height: 9.4cqw; line-height: 9.4cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ganador em { height: 6cqw; line-height: 6cqw; font-style: normal; font-family: var(--display); font-weight: 700; font-size: 4.5cqw; }
 .ruleta.premio .ganador { background: linear-gradient(160deg, #ffe08a, #ffb000); color: #0b0f14; animation: premio 0.9s ease-in-out 3; box-shadow: 0 0 60px rgb(255 176 0 / 0.8); }
 @keyframes premio { 50% { transform: translate(-50%, -50%) scale(1.08); } }
 .numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.2rem, 1fr)); gap: 0.4rem; max-height: 18rem; overflow-y: auto; padding: 3px; }

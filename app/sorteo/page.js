@@ -5,7 +5,7 @@ import VolverInicio from '@/components/VolverInicio';
 import { useDatos } from '@/lib/client';
 import { formatear } from '@/lib/numeros';
 import { marcas } from '@/lib/ranking';
-import { MAXIMO, azar, destino, numeroEn } from '@/lib/sorteo';
+import { MAXIMO, azar, destino, dosRenglones, numeroEn } from '@/lib/sorteo';
 
 const DURACION_MS = 12_000;
 const VUELTAS = 9;
@@ -132,6 +132,9 @@ export default function Sorteo() {
   }
 
   if (vista === 'ruleta') {
+    // Siempre dos renglones, y la letra encoge si alguno es muy largo: así no salta.
+    const renglones = dosRenglones(actual === null ? '¿Quién será?' : (nombres.get(actual) ?? 'Sin tirador'));
+    const letra = Math.min(8, 130 / Math.max(...renglones.map((r) => r.length)));
     return (
       <main className="sorteo pantalla">
         <header>
@@ -151,9 +154,11 @@ export default function Sorteo() {
             <div className="flecha" />
             <canvas ref={lienzo} width={LADO} height={LADO} />
             <div className="ganador">
-              <strong>{actual === null ? '¿Quién será?' : (nombres.get(actual) ?? 'Sin tirador')}</strong>
-              {/* El número se anuncia al parar. */}
-              {fase === 'premio' && <span>Número {formatear(actual)}</span>}
+              <strong style={{ fontSize: `${letra}cqw` }}>
+                {renglones.map((r, i) => <span key={i}>{r}</span>)}
+              </strong>
+              {/* El número se anuncia al parar; su hueco se reserva siempre. */}
+              <em>{fase === 'premio' ? `Número ${formatear(actual)}` : ''}</em>
             </div>
           </div>
         </div>
