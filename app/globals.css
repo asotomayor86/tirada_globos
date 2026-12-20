@@ -135,13 +135,12 @@ button:disabled { opacity: 0.4; cursor: default; }
 
 /* Clasificación en el ordenador: pistola a la izquierda, carabina a la derecha */
 .clasificacion { height: 100vh; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.75rem; }
-.clasificacion > header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.clasificacion > header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.clasificacion > header .eyebrow { margin-left: auto; }
 .columnas { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 0.75rem; }
 .columnas section { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
 .columnas h2 { text-align: center; font-size: 1.6rem; padding: 0.8rem 0 0.7rem; }
 .scroll { overflow: auto; flex: 1; min-height: 0; }
-.scroll.ninos { flex: 0 1 auto; max-height: 40%; }
-.columnas h3 { text-align: center; font-family: var(--display); font-size: 1.1rem; padding: 0.6rem 0; border-top: 2px solid var(--signal); }
 table { width: 100%; border-collapse: collapse; font-size: clamp(0.9rem, 1.3vw, 1.5rem); font-variant-numeric: tabular-nums; }
 th, td { padding: 0.45rem 0.4rem; text-align: center; border-bottom: 1px solid var(--hair); }
 th { position: sticky; top: 0; background: var(--surface); color: var(--mute); font-size: 0.75em; letter-spacing: 0.12em; text-transform: uppercase; }

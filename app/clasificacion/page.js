@@ -1,15 +1,27 @@
 'use client';
+import { useState } from 'react';
 import VolverInicio from '@/components/VolverInicio';
 import { useDatos } from '@/lib/client';
 import { CATEGORIAS, clasificar } from '@/lib/ranking';
 
 export default function Clasificacion() {
   const { datos, error } = useDatos();
+  const [infantil, setInfantil] = useState(false);
   return (
     <main className="clasificacion">
       {error && <div className="sin-conexion">Sin conexión, reintentando…</div>}
       <header>
         <VolverInicio />
+        {[['Adultos', false], ['Niños', true]].map(([titulo, valor]) => (
+          <button
+            key={titulo}
+            className={infantil === valor ? 'boton' : 'boton secundario'}
+            aria-pressed={infantil === valor}
+            onClick={() => setInfantil(valor)}
+          >
+            {titulo}
+          </button>
+        ))}
         <span className="eyebrow">Clasificación · Tirada de globos</span>
       </header>
       <div className="columnas">
@@ -17,16 +29,8 @@ export default function Clasificacion() {
           <section key={categoria} className="glass-flat">
             <h2>{CATEGORIAS[categoria]}</h2>
             <div className="scroll">
-              {datos && <Tabla datos={datos} categoria={categoria} />}
+              {datos && <Tabla datos={datos} categoria={categoria} infantil={infantil} />}
             </div>
-            {datos?.tiradores.some((t) => t.categoria === categoria && t.infantil) && (
-              <>
-                <h3>Niños</h3>
-                <div className="scroll ninos">
-                  <Tabla datos={datos} categoria={categoria} infantil />
-                </div>
-              </>
-            )}
           </section>
         ))}
       </div>
