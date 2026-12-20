@@ -18,4 +18,6 @@ export const PUT = handle(async ({ series, segundos }) => {
 export const DELETE = handle(async ({ confirmar }) => {
   if (confirmar !== 'BORRAR') throw new BadRequest('Escribe BORRAR para confirmar');
   await query('DELETE FROM tiradores');
+  // La siguiente tirada vuelve a numerar desde el 01.
+  await query("DELETE FROM config WHERE clave = 'ultimo_numero'");
 });

@@ -4,6 +4,7 @@ import { notFound, useParams } from 'next/navigation';
 import { useState } from 'react';
 import { enviar, useDatos } from '@/lib/client';
 import { CATEGORIAS } from '@/lib/ranking';
+import { formatear } from '@/lib/numeros';
 
 const plano = (s) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
@@ -16,7 +17,7 @@ export default function Arbitro() {
   if (!Object.hasOwn(CATEGORIAS, categoria)) notFound();
 
   const lista = (datos?.tiradores ?? []).filter(
-    (t) => t.categoria === categoria && plano(t.nombre).includes(plano(buscar)),
+    (t) => t.categoria === categoria && plano(`${formatear(t.numero)} ${t.nombre}`).includes(plano(buscar.trim())),
   );
   const numSeries = datos?.config.series ?? 0;
   const elegido = datos?.tiradores.find((t) => t.id === abierto);
@@ -42,7 +43,7 @@ export default function Arbitro() {
         />
       ) : (
         <>
-          <input value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar tirador…" />
+          <input value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar por nombre o número…" />
           {!datos && <p>Cargando…</p>}
           {datos && !lista.length && <p>No hay tiradores.</p>}
           <ul className="lista glass-flat">
@@ -52,6 +53,7 @@ export default function Arbitro() {
                 <li key={t.id}>
                   <button className="fila" onClick={() => { setAbierto(t.id); setAviso(''); }}>
                     <span>
+                      <b className="numero">{formatear(t.numero)}</b>
                       {t.nombre} {t.infantil && <em className="chip activo">Niño</em>}
                     </span>
                     <small>{valores.join(' · ')}</small>
@@ -93,7 +95,7 @@ function Ficha({ tirador, numSeries, volver, guardado }) {
 
   return (
     <form onSubmit={guardar} className="tarjeta glass">
-      <h2>{tirador.nombre}</h2>
+      <h2><b className="numero">{formatear(tirador.numero)}</b>{tirador.nombre}</h2>
       {numeros.map((n) => (
         <label key={n} className="serie">
           Serie {n}

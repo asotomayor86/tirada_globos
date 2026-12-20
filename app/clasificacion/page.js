@@ -3,6 +3,7 @@ import { useState } from 'react';
 import VolverInicio from '@/components/VolverInicio';
 import { useDatos } from '@/lib/client';
 import { CATEGORIAS, clasificar } from '@/lib/ranking';
+import { formatear } from '@/lib/numeros';
 
 export default function Clasificacion() {
   const { datos, error } = useDatos();
@@ -45,6 +46,7 @@ function Tabla({ datos, categoria, infantil }) {
       <thead>
         <tr>
           <th>#</th>
+          <th>Nº</th>
           <th className="nombre">Tirador</th>
           {Array.from({ length: numSeries }, (_, i) => <th key={i}>S{i + 1}</th>)}
           <th>Total</th>
@@ -54,6 +56,7 @@ function Tabla({ datos, categoria, infantil }) {
         {clasificar(datos.tiradores, categoria, numSeries, infantil).map((f) => (
           <tr key={f.id} className={f.puesto && f.puesto <= 3 ? `p${f.puesto}` : ''}>
             <td>{f.puesto ?? '–'}</td>
+            <td className="numero">{formatear(f.numero)}</td>
             <td className="nombre">{f.nombre}</td>
             {f.series.map((v, i) => <td key={i}>{v ?? ''}</td>)}
             <td className="suma">{f.tiradas ? f.total : ''}</td>

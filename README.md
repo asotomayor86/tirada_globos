@@ -12,6 +12,9 @@
 Orden: más globos en total. Empate: gana la mejor última serie, después la
 anterior, etc. Si todas coinciden, comparten puesto.
 
+Cada tirador recibe al apuntarse un número (01, 02…), el mismo en las dos
+categorías, que sirve para el sorteo. Vuelve a empezar al borrar todo.
+
 Los niños (casilla «Niño/a» en la inscripción) tienen su propia clasificación en
 cada categoría y no aparecen en la general.
 

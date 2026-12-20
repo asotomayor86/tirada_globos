@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 export const GET = handle(async () => {
   const [tiradores, series, config] = await Promise.all([
-    query('SELECT id, categoria, nombre, infantil FROM tiradores ORDER BY lower(nombre)'),
+    query('SELECT id, categoria, nombre, infantil, numero FROM tiradores ORDER BY lower(nombre)'),
     query('SELECT tirador_id, serie, globos FROM series'),
     query('SELECT clave, valor FROM config'),
   ]);

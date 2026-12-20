@@ -3,6 +3,7 @@ import Cabecera from '@/components/Cabecera';
 import { useRef, useState } from 'react';
 import { enviar, useDatos } from '@/lib/client';
 import { CATEGORIAS } from '@/lib/ranking';
+import { formatear } from '@/lib/numeros';
 
 export default function Inscripcion() {
   const { datos, error, recargar } = useDatos();
@@ -35,7 +36,7 @@ export default function Inscripcion() {
       setInfantil(false);
       campo.current.focus();
       const ya = res.repetidas.length ? ` (ya estaba en ${res.repetidas.join(' y ')})` : '';
-      return { ok: `${res.nombre} apuntado${ya}` };
+      return { ok: `${res.nombre} apuntado con el número ${formatear(res.numero)}${ya}` };
     });
   }
 
@@ -110,7 +111,7 @@ export default function Inscripcion() {
               <ul className="lista glass-flat">
                 {lista.map((t) => (
                   <li key={t.id}>
-                    <span>{t.nombre}</span>
+                    <span><b className="numero">{formatear(t.numero)}</b>{t.nombre}</span>
                     <button
                       className={t.infantil ? 'chip activo' : 'chip'}
                       disabled={ocupado}
