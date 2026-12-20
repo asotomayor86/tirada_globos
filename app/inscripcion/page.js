@@ -89,11 +89,9 @@ export default function Inscripcion() {
               {titulo}
             </label>
           ))}
-        </div>
-        <div className="casillas">
-          <label>
+          <label className="derecha">
             <input type="checkbox" checked={infantil} onChange={(e) => setInfantil(e.target.checked)} />
-            Niño/a (clasificación aparte)
+            Niño/a
           </label>
         </div>
         <button className="boton" disabled={ocupado}>Apuntar</button>

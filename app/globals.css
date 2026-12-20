@@ -118,7 +118,8 @@ b.numero { margin-right: 0.6rem; }
 .menu strong { display: block; font-size: 1.15rem; }
 .menu b { color: var(--signal-text); font-size: 1.3rem; }
 .tarjeta { display: grid; gap: 0.85rem; padding: 1.2rem; }
-.casillas { display: flex; gap: 2rem; font-size: 1.15rem; }
+.casillas { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; font-size: 1.15rem; }
+.casillas .derecha { margin-left: auto; }
 .casillas label { display: flex; align-items: center; gap: 0.5rem; }
 .casillas input { width: 1.4rem; height: 1.4rem; }
 .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.1rem; align-items: start; }
@@ -205,3 +206,8 @@ body:has(.sorteo) { overflow-x: clip; }
 .numeros button.fuera { background: var(--field); color: var(--mute); text-decoration: line-through; border: 1px solid var(--hair); }
 .recuento { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 600; }
 .solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 420px) {
+  .casillas { gap: 0.6rem 0.8rem; font-size: 1rem; }
+  .casillas label { gap: 0.3rem; }
+  .casillas input { width: 1.2rem; height: 1.2rem; }
+}
