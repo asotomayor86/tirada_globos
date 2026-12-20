@@ -146,16 +146,15 @@ export default function Sorteo() {
           </button>
           <span className="eyebrow">Entran {numeros.length} de {maximo}</span>
         </header>
-        <div className={`ganador ${fase}`}>
-          <strong>{actual === null ? '¿Quién será?' : (nombres.get(actual) ?? 'Sin tirador')}</strong>
-          {/* El número se anuncia al parar. */}
-          <span>{fase === 'premio' ? `Número ${formatear(actual)}` : ''}</span>
-        </div>
         <div className="escenario">
           <div className={`ruleta ${fase}`}>
             <div className="flecha" />
             <canvas ref={lienzo} width={LADO} height={LADO} />
-            <div className="centro" aria-hidden="true">🎈</div>
+            <div className="ganador">
+              <strong>{actual === null ? '¿Quién será?' : (nombres.get(actual) ?? 'Sin tirador')}</strong>
+              {/* El número se anuncia al parar. */}
+              {fase === 'premio' && <span>Número {formatear(actual)}</span>}
+            </div>
           </div>
         </div>
         <button type="button" className="boton girar" disabled={girando} onClick={sortear}>
