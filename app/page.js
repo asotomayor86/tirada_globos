@@ -6,6 +6,7 @@ const ENLACES = [
   ['/arbitro/pistola', 'Árbitro pistola', 'Anotar series'],
   ['/clasificacion', 'Clasificación', 'Ordenador'],
   ['/tv', 'Podios', 'Televisión'],
+  ['/sorteo', 'Sorteo aleatorio', 'Ruleta de números'],
   ['/config', 'Configuración', 'Series y carrusel'],
 ];
 
