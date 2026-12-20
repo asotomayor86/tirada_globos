@@ -4,15 +4,17 @@ import Cabecera from '@/components/Cabecera';
 import VolverInicio from '@/components/VolverInicio';
 import { useDatos } from '@/lib/client';
 import { formatear } from '@/lib/numeros';
+import { marcas } from '@/lib/ranking';
 import { MAXIMO, azar, destino, numeroEn } from '@/lib/sorteo';
 
 const DURACION_MS = 12_000;
 const VUELTAS = 9;
 const LADO = 900;
+const COLORES = { nino: '#1e6fe0', podio: '#8b3fd1' };
 
 // Con muchos números los sectores no se distinguirían: se pintan 60 de adorno
 // y el número que va pasando se lee en el centro.
-function pintar(canvas, numeros) {
+function pintar(canvas, numeros, tipos) {
   const ctx = canvas.getContext('2d');
   const conNumeros = numeros.length <= 120;
   const sectores = conNumeros ? numeros.length : 60;
@@ -27,14 +29,20 @@ function pintar(canvas, numeros) {
     ctx.beginPath();
     ctx.moveTo(radio, radio);
     ctx.arc(radio, radio, radio, inicio, inicio + paso);
-    ctx.fillStyle = ['#ffb000', '#2a3138', '#8a949d'][color];
+    const marca = conNumeros ? COLORES[tipos.get(numeros[i])] : undefined;
+    ctx.fillStyle = marca ?? ['#ffb000', '#2a3138', '#8a949d'][color];
     ctx.fill();
+    if (conNumeros && sectores > 1) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
 
     if (conNumeros) {
       ctx.save();
       ctx.translate(radio, radio);
       ctx.rotate(inicio + paso / 2);
-      ctx.fillStyle = color === 1 ? '#eef2f4' : '#1a1100';
+      ctx.fillStyle = marca ? '#ffffff' : color === 1 ? '#eef2f4' : '#1a1100';
       ctx.font = `800 ${Math.min(56, radio * paso * 0.55)}px system-ui, sans-serif`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
@@ -72,14 +80,18 @@ export default function Sorteo() {
   );
   // Los números que entran en el sorteo.
   const numeros = useMemo(() => todos.filter((n) => !fuera.has(n)), [todos, fuera]);
+  const tipos = useMemo(
+    () => (datos ? marcas(datos.tiradores, datos.config.series) : new Map()),
+    [datos],
+  );
   const girando = fase === 'girando';
 
   // El lienzo solo existe en la pantalla de la ruleta: se pinta al entrar.
   useEffect(() => {
     if (vista !== 'ruleta') return;
-    pintar(lienzo.current, numeros);
+    pintar(lienzo.current, numeros, tipos);
     lienzo.current.style.transform = `rotate(${grados.current}deg)`;
-  }, [vista, numeros]);
+  }, [vista, numeros, tipos]);
 
   useEffect(() => () => cancelAnimationFrame(animacion.current), []);
 
@@ -195,7 +207,7 @@ export default function Sorteo() {
                 <button
                   key={n}
                   type="button"
-                  className={fuera.has(n) ? 'fuera' : ''}
+                  className={`${tipos.has(n) ? `es-${tipos.get(n)}` : ''} ${fuera.has(n) ? 'fuera' : ''}`}
                   aria-pressed={!fuera.has(n)}
                   title={quien(n)}
                   onMouseEnter={() => setSeñalado(n)}
@@ -206,6 +218,10 @@ export default function Sorteo() {
                 </button>
               ))}
             </div>
+            <p className="leyenda">
+              <span className="es-nino">Niños</span>
+              <span className="es-podio">Podio de carabina o pistola</span>
+            </p>
             <div className="recuento">
               <span>Entran {numeros.length} de {maximo}</span>
               <button
