@@ -19,6 +19,14 @@ export default function Clasificacion() {
             <div className="scroll">
               {datos && <Tabla datos={datos} categoria={categoria} />}
             </div>
+            {datos?.tiradores.some((t) => t.categoria === categoria && t.infantil) && (
+              <>
+                <h3>Niños</h3>
+                <div className="scroll ninos">
+                  <Tabla datos={datos} categoria={categoria} infantil />
+                </div>
+              </>
+            )}
           </section>
         ))}
       </div>
@@ -26,7 +34,7 @@ export default function Clasificacion() {
   );
 }
 
-function Tabla({ datos, categoria }) {
+function Tabla({ datos, categoria, infantil }) {
   const numSeries = datos.config.series;
   return (
     <table>
@@ -39,7 +47,7 @@ function Tabla({ datos, categoria }) {
         </tr>
       </thead>
       <tbody>
-        {clasificar(datos.tiradores, categoria, numSeries).map((f) => (
+        {clasificar(datos.tiradores, categoria, numSeries, infantil).map((f) => (
           <tr key={f.id} className={f.puesto && f.puesto <= 3 ? `p${f.puesto}` : ''}>
             <td>{f.puesto ?? '–'}</td>
             <td className="nombre">{f.nombre}</td>

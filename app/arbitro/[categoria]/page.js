@@ -51,7 +51,9 @@ export default function Arbitro() {
               return (
                 <li key={t.id}>
                   <button className="fila" onClick={() => { setAbierto(t.id); setAviso(''); }}>
-                    <span>{t.nombre}</span>
+                    <span>
+                      {t.nombre} {t.infantil && <em className="chip activo">Niño</em>}
+                    </span>
                     <small>{valores.join(' · ')}</small>
                   </button>
                 </li>

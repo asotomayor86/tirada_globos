@@ -4,7 +4,12 @@ import VolverInicio from '@/components/VolverInicio';
 import { useDatos } from '@/lib/client';
 import { CATEGORIAS, clasificar } from '@/lib/ranking';
 
-const ORDEN = ['carabina', 'pistola'];
+const ORDEN = [
+  { categoria: 'carabina', infantil: false },
+  { categoria: 'pistola', infantil: false },
+  { categoria: 'carabina', infantil: true },
+  { categoria: 'pistola', infantil: true },
+];
 
 export default function Television() {
   const { datos, error } = useDatos();
@@ -32,16 +37,26 @@ export default function Television() {
     };
   }, []);
 
-  const categoria = ORDEN[turno % ORDEN.length];
-  const podio = datos
-    ? clasificar(datos.tiradores, categoria, datos.config.series).filter((f) => f.tiradas).slice(0, 3)
-    : [];
+  const todos = ORDEN.map((grupo) => ({
+    ...grupo,
+    podio: datos
+      ? clasificar(datos.tiradores, grupo.categoria, datos.config.series, grupo.infantil)
+          .filter((f) => f.tiradas)
+          .slice(0, 3)
+      : [],
+  }));
+  // Los podios de niños solo entran en el carrusel cuando alguno ha tirado.
+  const grupos = todos.filter((g) => !g.infantil || g.podio.length);
+  const { categoria, infantil, podio } = grupos[turno % grupos.length];
 
   return (
     <main className="tv" onDoubleClick={() => document.documentElement.requestFullscreen?.()}>
       <VolverInicio />
-      <h1 className="heat">{CATEGORIAS[categoria]}</h1>
-      <div className="podio" key={categoria}>
+      <h1 className="heat">
+        {CATEGORIAS[categoria]}
+        {infantil && ' · Niños'}
+      </h1>
+      <div className="podio" key={`${categoria}-${infantil}`}>
         {/* Colocación clásica: segundo, primero, tercero */}
         {[1, 0, 2].map((i) => {
           const f = podio[i];

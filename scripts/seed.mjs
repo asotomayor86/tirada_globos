@@ -20,6 +20,14 @@ const EJEMPLOS = [
   ['Manuel Hurtado Gil', [], null],
 ];
 
+// Niños de ejemplo: [nombre, carabina, pistola]
+const NINOS = [
+  ['Hugo Martínez Soler', [9, 11, 10, 12], [7, 8, 9, 8]],
+  ['Sofía Pérez Cano', [10, 10, 12, 11], null],
+  ['Martín García Ruiz', [8, 9, 7, 10], [9, 9, 10, 11]],
+  ['Vega Sánchez Mora', [11, 12], [6, 8]],
+];
+
 async function enviar(ruta, method, body) {
   const res = await fetch(BASE + ruta, {
     method,
@@ -41,10 +49,10 @@ const clave = (categoria, nombre) => `${categoria}|${nombre.toLowerCase()}`;
 const antes = new Set((await datos()).map((t) => clave(t.categoria, t.nombre)));
 const nuevos = new Map();
 
-for (const [nombre, carabina, pistola] of EJEMPLOS) {
+for (const [nombre, carabina, pistola, infantil = false] of [...EJEMPLOS, ...NINOS.map((n) => [...n, true])]) {
   for (const [categoria, globos] of Object.entries({ carabina, pistola })) {
     if (!globos || antes.has(clave(categoria, nombre))) continue;
-    await enviar('/api/tiradores', 'POST', { nombre, categorias: [categoria] });
+    await enviar('/api/tiradores', 'POST', { nombre, categorias: [categoria], infantil });
     nuevos.set(clave(categoria, nombre), globos);
   }
 }

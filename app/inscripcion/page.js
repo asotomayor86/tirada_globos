@@ -8,6 +8,7 @@ export default function Inscripcion() {
   const { datos, error, recargar } = useDatos();
   const [nombre, setNombre] = useState('');
   const [marcadas, setMarcadas] = useState({ carabina: false, pistola: false });
+  const [infantil, setInfantil] = useState(false);
   const [aviso, setAviso] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const campo = useRef(null);
@@ -28,9 +29,10 @@ export default function Inscripcion() {
     event.preventDefault();
     ejecutar(async () => {
       const categorias = Object.keys(marcadas).filter((c) => marcadas[c]);
-      const res = await enviar('/api/tiradores', 'POST', { nombre, categorias });
+      const res = await enviar('/api/tiradores', 'POST', { nombre, categorias, infantil });
       setNombre('');
       setMarcadas({ carabina: false, pistola: false });
+      setInfantil(false);
       campo.current.focus();
       const ya = res.repetidas.length ? ` (ya estaba en ${res.repetidas.join(' y ')})` : '';
       return { ok: `${res.nombre} apuntado${ya}` };
@@ -43,6 +45,13 @@ export default function Inscripcion() {
     ejecutar(async () => {
       await enviar('/api/tiradores', 'PATCH', { id: tirador.id, nombre: nuevo });
       return { ok: 'Nombre cambiado' };
+    });
+  }
+
+  function cambiarInfantil(tirador) {
+    ejecutar(async () => {
+      await enviar('/api/tiradores', 'PATCH', { id: tirador.id, infantil: !tirador.infantil });
+      return { ok: `${tirador.nombre} pasa a la clasificación ${tirador.infantil ? 'general' : 'de niños'}` };
     });
   }
 
@@ -80,6 +89,12 @@ export default function Inscripcion() {
             </label>
           ))}
         </div>
+        <div className="casillas">
+          <label>
+            <input type="checkbox" checked={infantil} onChange={(e) => setInfantil(e.target.checked)} />
+            Niño/a (clasificación aparte)
+          </label>
+        </div>
         <button className="boton" disabled={ocupado}>Apuntar</button>
       </form>
       {aviso?.ok && <p className="ok">{aviso.ok}</p>}
@@ -96,6 +111,15 @@ export default function Inscripcion() {
                 {lista.map((t) => (
                   <li key={t.id}>
                     <span>{t.nombre}</span>
+                    <button
+                      className={t.infantil ? 'chip activo' : 'chip'}
+                      disabled={ocupado}
+                      onClick={() => cambiarInfantil(t)}
+                      aria-pressed={t.infantil}
+                      aria-label={`${t.nombre}: clasificar como niño`}
+                    >
+                      Niño
+                    </button>
                     <button className="icono" onClick={() => renombrar(t)} aria-label={`Editar ${t.nombre}`}>✏️</button>
                     <button className="icono" onClick={() => borrar(t)} aria-label={`Borrar ${t.nombre}`}>🗑️</button>
                   </li>

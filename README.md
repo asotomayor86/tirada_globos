@@ -12,6 +12,9 @@
 Orden: más globos en total. Empate: gana la mejor última serie, después la
 anterior, etc. Si todas coinciden, comparten puesto.
 
+Los niños (casilla «Niño/a» en la inscripción) tienen su propia clasificación en
+cada categoría y no aparecen en la general.
+
 ## Subirla a Vercel
 
 1. Sube el proyecto a GitHub e impórtalo en Vercel (o ejecuta `npx vercel` en esta carpeta).

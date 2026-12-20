@@ -97,6 +97,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 .volver:hover { border-color: var(--signal); }
 .icono { padding: 0.5rem 0.6rem; border-radius: 10px; }
 .icono:hover { background: var(--field); }
+.chip { flex-shrink: 0; font-style: normal; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 99px; border: 1px solid var(--hair); color: var(--mute); }
+.chip.activo { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
 .ok { color: var(--ok); font-weight: 600; }
 .error { color: var(--fail); font-weight: 600; }
 
@@ -138,6 +140,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 .columnas section { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
 .columnas h2 { text-align: center; font-size: 1.6rem; padding: 0.8rem 0 0.7rem; }
 .scroll { overflow: auto; flex: 1; min-height: 0; }
+.scroll.ninos { flex: 0 1 auto; max-height: 40%; }
+.columnas h3 { text-align: center; font-family: var(--display); font-size: 1.1rem; padding: 0.6rem 0; border-top: 2px solid var(--signal); }
 table { width: 100%; border-collapse: collapse; font-size: clamp(0.9rem, 1.3vw, 1.5rem); font-variant-numeric: tabular-nums; }
 th, td { padding: 0.45rem 0.4rem; text-align: center; border-bottom: 1px solid var(--hair); }
 th { position: sticky; top: 0; background: var(--surface); color: var(--mute); font-size: 0.75em; letter-spacing: 0.12em; text-transform: uppercase; }
